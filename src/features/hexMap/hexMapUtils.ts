@@ -9,7 +9,7 @@ function defineGrids(cols: number, rows: number): Grid<HCHex> {
     const virtualHex = defineHex()
 
     // create the virtual grid
-    const virtualGrid = new Grid(virtualHex, rectangle({start: [0,0], width: cols, height: rows })) // TODO bring in other shape options?
+    const virtualGrid = new Grid(virtualHex, rectangle({start: [0,0], width: cols, height: rows }))
 
     // create a traverser to traverse the virtual grid
     const worldTraverser = rectangle({start: [0,0], width: cols, height: rows })

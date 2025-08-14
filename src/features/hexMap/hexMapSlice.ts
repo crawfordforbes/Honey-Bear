@@ -49,8 +49,9 @@ export const loadHexMap = createAsyncThunk<
       const generateBatch = () => {
         let count = 0;
         while (count < batchSize && generatedHexes < totalHexes) {
+
+          // create the hex meta data
           const offsetCoords:OffsetCoords = offsetCoordsArr[generatedHexes];
-          
           const id: string = `${offsetCoords.col}_${offsetCoords.row}`;
 
           // generate the hex
@@ -59,6 +60,7 @@ export const loadHexMap = createAsyncThunk<
             offsetCoords: offsetCoords,
           };
 
+          // more batching logic
           hexesToAdd.push(hex);
           generatedHexes++;
           count++;
@@ -70,9 +72,10 @@ export const loadHexMap = createAsyncThunk<
         }
 
         if (generatedHexes < totalHexes) {
+          // paint the next batch
           requestAnimationFrame(generateBatch);
         } else {
-          // Second pass: neighbor-based adjustment
+          // Once the hexes are generated, set loading to false. Additional logic can be added here if needed.
           // const state = getState();
           dispatch(setLoading(false));
         }
@@ -87,14 +90,13 @@ const hexMapSlice = createSlice({
   name: "hexMap",
   initialState: initialState,
   reducers: {
-    // Reducers for hexMap state -- this is useful for testing even if not left in the final product.
+    // Reducers for hexMap state -- zoom is useful for testing even if not left in the final product.
     setZoom(state, action: PayloadAction<number>) {
       state.zoom = action.payload;
     },
     setLoading(state, action: PayloadAction<boolean>) {
       state.loading = action.payload;
     },
-    // hex reducers
     addHexes(state, action: PayloadAction<Hex[]>) {
       hexAdapter.addMany(state, action.payload);
     },
@@ -108,9 +110,7 @@ export const {
 } = hexMapSlice.actions;
 
 export const { 
-  selectAll: selectAllHexes,
-  selectById: selectHexById,
-  selectIds: selectHexIds, 
+  selectById: selectHexById, 
   } =
   hexAdapter.getSelectors(
     (state: RootState) => state.hexMap as EntityState<Hex, string>

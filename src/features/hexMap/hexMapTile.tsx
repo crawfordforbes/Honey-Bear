@@ -14,8 +14,7 @@ const HexMapTile = ({ id, zoom }: HexMapTileProps) => {
 
   // Get the hex tile by its ID from the Redux store.
   const hex = useSelector((state: RootState) => selectHexById(state, id)) as Hex;
-
-  // for tailwind, add 'flex justify-center items-center relative' to .hex 
+ 
   return (
     <div className="hex">
         {hex && zoom > 45 && ( // making sure there's room for the text for now
