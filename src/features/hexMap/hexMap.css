@@ -1,0 +1,33 @@
+.hex-map-grid-view-port {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  width: 90vw;
+  height: 90vh;
+  margin: 5vh auto;
+  overflow: hidden;
+  background-color: #ccc;
+}
+
+.hex-map-grid {
+  height: 100%;
+  overflow: scroll;
+} 
+
+.hex-map-grid .hex-map-grid-row,
+.hex-map-grid .hex-wrapper-inner {
+  display: flex;
+}
+
+.hex-map-grid .hex-map-grid-row {
+  margin-bottom: -5px;
+}
+
+.hex-map-grid .hex {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  clip-path: polygon(0% 25%, 0% 75%, 50% 100%, 100% 75%, 100% 25%, 50% 0%);
+  background-color: forestgreen;
+}

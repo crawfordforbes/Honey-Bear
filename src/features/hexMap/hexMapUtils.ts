@@ -1,6 +1,7 @@
 import { defineHex, Grid, rectangle, hexToOffset } from "honeycomb-grid";
+
 import type { Hex as HCHex } from "honeycomb-grid";
-import type { AxialCoords, OffsetCoords } from "./hexMapTypes";
+import type { OffsetCoords } from "./hexMapTypes";
 
 
 function defineGrids(cols: number, rows: number): Grid<HCHex> {
@@ -17,17 +18,6 @@ function defineGrids(cols: number, rows: number): Grid<HCHex> {
     return virtualGrid.traverse(worldTraverser)
 }
 
-// returns an array of axial coordinates for the hexes in the grid
-function getAxialCoords(cols: number, rows: number): AxialCoords[] {
-    const grid = defineGrids(cols, rows)
-    let axialCoordsArr: AxialCoords[] = [];
-    grid.forEach(hex=>{
-        const axialCoords: AxialCoords = {q: hex.q, r: hex.r};
-        axialCoordsArr.push(axialCoords);
-    })
-    return axialCoordsArr
-}
-
 // returns an array of offset coordinates for the hexes in the grid
 function getOffsetCoords(cols: number, rows: number): OffsetCoords[] {
     const grid = defineGrids(cols, rows)
@@ -39,4 +29,4 @@ function getOffsetCoords(cols: number, rows: number): OffsetCoords[] {
     return offsetCoordsArr
 }
 
-export { getAxialCoords, getOffsetCoords };
+export { getOffsetCoords };

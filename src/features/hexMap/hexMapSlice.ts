@@ -1,22 +1,22 @@
 import { createSlice, createEntityAdapter, createAsyncThunk } from "@reduxjs/toolkit";
-import { getOffsetCoords, getAxialCoords } from './hexMapUtils';
+import { getOffsetCoords } from './hexMapUtils';
 
-import type { HexMapState, Hex, OffsetCoords, AxialCoords } from './hexMapTypes';
+import type { HexMapState, Hex, OffsetCoords } from './hexMapTypes';
 import type { PayloadAction, EntityState } from "@reduxjs/toolkit";
 import type { RootState } from '../../app/store';
 
 
 // this is used to generate the hex map and control its properties
 const initialHexMapState: HexMapState = {
-  cols: 40, // number of hex columns
-  rows: 40, // number of hex rows
-  zoom: 15, // adjusts the size of hex tiles in pixels
-  batchSize: 40, // number of hexes to generate per batch
-  margin: 5, // margin between hex tiles in pixels
-  loading: true, // loading state for hexMap generation
+  cols: 20,
+  rows: 20,
+  zoom: 46, // if set lower than 46, the hexes will currently not display text per the check in hexMapTile.tsx
+  batchSize: 20,
+  margin: 5,
+  loading: true,
 }
 
- // create an entity adapter for Hex objects. The honeycomb lib uses classes, so we're mimicing them to a degree here.
+ // create an entity adapter for Hex objects. The honeycomb lib uses Hex classes so this is mimicing that structure.
 const hexAdapter = createEntityAdapter<Hex>({ 
   sortComparer: (a:Hex, b:Hex) => b.offsetCoords.col - a.offsetCoords.col || b.offsetCoords.row - a.offsetCoords.row,
 })
@@ -36,11 +36,11 @@ export const loadHexMap = createAsyncThunk<
 
     const { cols, rows, batchSize } = state.hexMap as HexMapState;
 
-    // hexesToAdd will hold batches of hexes to be added to the hexMap
+    // hexesToAdd will hold batches of hexes to be added to the hexMap slice.
     let hexesToAdd: Hex[] = [];
 
     const offsetCoordsArr:OffsetCoords[] = getOffsetCoords(cols, rows); // offset coordinates created by the honeycomb lib
-    const axialCoordsArr:AxialCoords[] = getAxialCoords(cols, rows); // axial coordinates created by the honeycomb lib
+
     // batching logic
     const totalHexes = offsetCoordsArr.length;
     let generatedHexes = 0;
@@ -50,7 +50,6 @@ export const loadHexMap = createAsyncThunk<
         let count = 0;
         while (count < batchSize && generatedHexes < totalHexes) {
           const offsetCoords:OffsetCoords = offsetCoordsArr[generatedHexes];
-          const axialCoords:AxialCoords = axialCoordsArr[generatedHexes];
           
           const id: string = `${offsetCoords.col}_${offsetCoords.row}`;
 
@@ -58,7 +57,6 @@ export const loadHexMap = createAsyncThunk<
           const hex: Hex = {
             id: id,
             offsetCoords: offsetCoords,
-            axialCoords: axialCoords
           };
 
           hexesToAdd.push(hex);
@@ -67,7 +65,7 @@ export const loadHexMap = createAsyncThunk<
         }
 
         if (hexesToAdd.length > 0) {
-          dispatch(upsertHexes(hexesToAdd));
+          dispatch(addHexes(hexesToAdd));
           hexesToAdd = [];
         }
 
@@ -76,10 +74,11 @@ export const loadHexMap = createAsyncThunk<
         } else {
           // Second pass: neighbor-based adjustment
           // const state = getState();
-
+          dispatch(setLoading(false));
         }
       };
       requestAnimationFrame(generateBatch);
+      
     })
   }
 );
@@ -88,7 +87,7 @@ const hexMapSlice = createSlice({
   name: "hexMap",
   initialState: initialState,
   reducers: {
-    // Reducers for hexMap state -- these are useful for testing.
+    // Reducers for hexMap state -- this is useful for testing even if not left in the final product.
     setZoom(state, action: PayloadAction<number>) {
       state.zoom = action.payload;
     },
@@ -96,11 +95,8 @@ const hexMapSlice = createSlice({
       state.loading = action.payload;
     },
     // hex reducers
-    upsertHex(state, action: PayloadAction<Hex>) {
-      hexAdapter.upsertOne(state, action.payload);  
-    },
-    upsertHexes(state, action: PayloadAction<Hex[]>) {
-      hexAdapter.upsertMany(state, action.payload);
+    addHexes(state, action: PayloadAction<Hex[]>) {
+      hexAdapter.addMany(state, action.payload);
     },
   },
 });
@@ -108,8 +104,7 @@ const hexMapSlice = createSlice({
 export const {
   setZoom,
   setLoading,
-  upsertHex,
-  upsertHexes
+  addHexes
 } = hexMapSlice.actions;
 
 export const { 
