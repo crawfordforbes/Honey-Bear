@@ -1,9 +1,11 @@
 import { createSlice, createEntityAdapter, createAsyncThunk } from "@reduxjs/toolkit";
+import { getOffsetCoords, getAxialCoords } from './hexMapUtils';
 
 import type { HexMapState, Hex, OffsetCoords, AxialCoords } from './hexMapTypes';
 import type { PayloadAction, EntityState } from "@reduxjs/toolkit";
 import type { RootState } from '../../app/store';
-// meta data for the hexMap
+
+
 // this is used to generate the hex map and control its properties
 const initialHexMapState: HexMapState = {
   cols: 40, // number of hex columns
